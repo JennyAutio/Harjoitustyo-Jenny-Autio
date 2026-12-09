@@ -6,6 +6,7 @@ from machine import Pin, PWM
 from time import sleep
 import dht
 
+# Kutsutaan liikkumisen funktioita focar.py tiedostosta
 from focar import eteen
 from focar import vasen
 from focar import oikea
@@ -45,12 +46,14 @@ server.listen(1)
 print("HTTP palvelin toimii")
 
     
-# Tehdään silmukka, jossa nettisivulla olevaa "send temperature and humidity" (en tiedä toimiiko ääkköset)
-# nappia painamalla FoCarin DHT22 sensori mittaa lämpötilan & kosteuden ja julkaisee niistä MQTT viestin
+# Tehdään silmukka, jossa nettisivulla olevia nappeja painamalla voi ohjata autoa
+
+# send info -nappia painamalla FoCarin DHT22 sensori mittaa lämpötilan & kosteuden ja julkaisee niistä MQTT viestin
 
 while True:
     conn, addr = server.accept()
     request = conn.recv(1024).decode()
+
 # Luodaan nettisivun rakenne
     html = """
 <html>
@@ -70,7 +73,9 @@ while True:
     conn.send("Content-Type: text/html\r\n\r\n")
     conn.send(html)
 
+    # Focarin liikkuminen
 
+    # Nopeudet: 
     n100=65534
     n75=49150
     n50=32767
@@ -86,7 +91,6 @@ while True:
     elif "GET /back/up" in request:
         peruuta(n50,0.5)
     elif "GET /send/info" in request:
-        #led.on()
 
         client=MQTTClient(b"picow","iot.research.hamk.fi",keepalive=60)
         client.connect()
